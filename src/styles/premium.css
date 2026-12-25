@@ -317,7 +317,7 @@ input,
   width: 300px;
   height: 300px;
   max-width: 100%;
-  margin: -6px auto -8px;
+  margin: 4px auto -8px;
   flex-shrink: 0;
 }
 .stamp {
@@ -460,6 +460,8 @@ input,
   gap: 10px;
 }
 .results-head {
+  position: relative;
+  z-index: 2; /* the song chip stays readable on top of the stamp's ring and ink splash */
   display: flex;
   flex-direction: column;
   align-items: center;
