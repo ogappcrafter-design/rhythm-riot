@@ -80,9 +80,9 @@ Turn it up and start a riot.
 |---|---|---|
 | App icon | `play-icon-512.png` | 512 × 512 |
 | Feature graphic | `feature-graphic-1024x500.png` | 1024 × 500 |
-| Phone screenshots (upload in this order) | `screenshot-1-menu.png` … `screenshot-6-how-to-play.png` | 1080 × 1920 each |
+| Phone screenshots (upload in this order) | `screenshot-1-menu.png` … `screenshot-6-profile.png` | 1080 × 1920 each |
 
 Tablet screenshots are optional. Skip them unless Play asks.
 
-The screenshots are real captures of the game: the gameplay shot is a live run of Dub Steps Trip
-on Hard. The profile and stats shown belong to a sample player called NeonQueen.
+The screenshots are real captures of the game: the gameplay and results shots are one full run of
+Dub Steps Trip on Hard. The profile and stats shown belong to a sample player called NeonQueen.

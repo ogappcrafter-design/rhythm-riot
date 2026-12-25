@@ -99,7 +99,7 @@ full description from `docs/STORE_LISTING.md`. Upload from `assets/store/play/`:
 
 - **App icon:** `play-icon-512.png`
 - **Feature graphic:** `feature-graphic-1024x500.png`
-- **Phone screenshots:** `screenshot-1-menu.png` through `screenshot-6-how-to-play.png`, in order
+- **Phone screenshots:** `screenshot-1-menu.png` through `screenshot-6-profile.png`, in order
 
 Tap **Save**.
 
@@ -161,6 +161,7 @@ Answer honestly; these are the answers that match the game:
 • Haptic buzz on every hit now works on Android
 • Tablets and foldables show the game in a centered column
 • Clean player names on the leaderboards
+• Polished countdown, score counter, leaderboards and tutorial
 </en-US>
 ```
 
@@ -190,4 +191,9 @@ approval (usually a few days), then promote this release to Production.
 - The Haptics setting now actually vibrates on Android.
 - Player names with slurs or profanity are refused and never shown on the leaderboards.
 - Privacy policy rewritten to match what the leaderboards store, and linked in Settings.
+- Premium polish (gameplay, scoring and charts untouched): the countdown plays on the song's own lit
+  stage instead of a black screen, the score is an arcade-style fixed-width flip counter, the
+  leaderboards have a loading shimmer, designed offline and empty cards and gold, silver and bronze
+  medals, the How to Play captions sit on glass panels, and the results stamp no longer covers the
+  song name.
 - New store screenshots and feature graphic in `assets/store/play/`.
