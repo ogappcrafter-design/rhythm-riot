@@ -337,6 +337,34 @@
 @keyframes intro-out { to { opacity: 0; transform: scale(1.08); filter: blur(6px); } }
 
 /* ============================ MENU ============================ */
+.menu-screen {
+  gap: 26px;
+  /* "safe" keeps the logo from being pushed off the top when the menu is taller than the screen;
+     it scrolls instead. */
+  justify-content: safe center;
+}
+/* Leave room for the profile chip in the top-right corner so it never sits on the logo. */
+.menu-screen.has-chip {
+  padding-top: calc(66px + var(--safe-top));
+}
+.menu-foot {
+  margin-top: 10px;
+}
+/* Shorter phones (and phones with tall system bars): tighten the menu so it fits without scrolling. */
+@media (max-height: 820px) {
+  .menu-screen { gap: 14px; }
+  .menu-screen .menu-title { width: min(310px, 76vw); }
+  .menu-screen .stack .btn { padding-top: 11px; padding-bottom: 11px; }
+  .menu-screen .stack .btn-primary { padding-top: 15px !important; padding-bottom: 15px !important; }
+  .menu-foot { margin-top: 2px; }
+}
+@media (max-height: 700px) {
+  .menu-screen { gap: 10px; }
+  .menu-screen.has-chip { padding-top: calc(58px + var(--safe-top)); }
+  .menu-screen .menu-title { width: min(250px, 66vw); }
+  .menu-screen .stack { gap: 8px; }
+  .menu-screen .stack .btn { padding-top: 9px; padding-bottom: 9px; font-size: 15px; }
+}
 .menu-logo {
   display: flex;
   flex-direction: column;
@@ -518,6 +546,53 @@
   background: var(--bg-0);
   overflow: hidden;
 }
+.stage-backdrop {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 120% 55% at 50% 0%, var(--sb-glow), transparent 70%),
+    linear-gradient(180deg, var(--sb-base) 0%, var(--sb-deep) 62%, #04040c 100%);
+  animation: sb-in 0.6s ease both;
+}
+@keyframes sb-in { from { opacity: 0; } to { opacity: 1; } }
+/* Scrolling floor grid, like the playfield's own. */
+.sb-grid {
+  position: absolute;
+  inset: 14% 0 0;
+  background-image: linear-gradient(var(--sb-lane) 1px, transparent 1px);
+  background-size: 100% 64px;
+  opacity: 0.5;
+  -webkit-mask: linear-gradient(180deg, transparent, #000 30%, #000 75%, transparent);
+  mask: linear-gradient(180deg, transparent, #000 30%, #000 75%, transparent);
+  animation: sb-scroll 1.2s linear infinite;
+}
+@keyframes sb-scroll { to { background-position: 0 -64px; } }
+.sb-lane {
+  position: absolute;
+  top: 9%;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: linear-gradient(180deg, transparent, var(--sb-lane) 20%, var(--sb-lane) 80%, transparent);
+  box-shadow: 0 0 10px var(--sb-lane);
+}
+/* A soft light beam from the top, pulsing in time with the countdown. */
+.sb-beam {
+  position: absolute;
+  left: 50%;
+  top: -10%;
+  width: 70%;
+  height: 70%;
+  transform: translateX(-50%);
+  background: radial-gradient(ellipse at 50% 0%, var(--sb-hit), transparent 65%);
+  opacity: 0.22;
+  animation: sb-pulse 0.75s ease-in-out infinite;
+}
+@keyframes sb-pulse { 0%, 100% { opacity: 0.14; } 50% { opacity: 0.3; } }
+@media (prefers-reduced-motion: reduce) {
+  .sb-grid, .sb-beam { animation: none; }
+}
 .game-canvas {
   position: absolute;
   inset: 0;
@@ -578,6 +653,16 @@
   background: rgba(0, 0, 0, 0.55);
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06);
 }
+/* Unlit leading zeros: the card is there, the digit barely glows. */
+.hud-score-val .flap.is-lead {
+  color: rgba(255, 210, 74, 0.2);
+  text-shadow: none;
+  border-color: rgba(255, 210, 74, 0.12);
+}
+.hud-score-val .flap-sep.is-lead {
+  color: rgba(255, 210, 74, 0.2);
+  text-shadow: none;
+}
 .hud-score-val .flap-sep {
   display: inline-flex;
   align-items: flex-end;
@@ -592,6 +677,21 @@
   font-weight: 700;
   color: var(--ink-dim);
   letter-spacing: 0.4px;
+}
+.hud-mid {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+.hud-mid .hud-acc {
+  line-height: 1;
+}
+.hud-mid .hud-progress {
+  flex: none;
+  width: 100%;
 }
 .hud-progress {
   flex: 1;
@@ -992,12 +1092,20 @@
   width: 100%;
 }
 .tut-text {
-  color: var(--ink-dim);
+  color: #d9d4f5;
   font-size: 15px;
   line-height: 1.55;
   text-align: center;
   max-width: min(400px, 88vw);
   margin: 10px 0 0;
+  /* Glass caption panel so the background's horizon line never runs through the words. */
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: rgba(8, 6, 24, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
 .tut-dots { display: flex; gap: 8px; justify-content: center; }
 .tut-dots span {
@@ -1511,12 +1619,48 @@
 
 .lb-row {
   display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 14px;
-  background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.06);
+  background: linear-gradient(180deg, rgba(34, 28, 78, 0.92), rgba(14, 11, 34, 0.92));
+  border: 1px solid rgba(255,255,255,0.08);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
+  animation: lb-row-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
+@keyframes lb-row-in { from { opacity: 0; transform: translateY(10px) scale(0.98); } to { opacity: 1; transform: none; } }
 .lb-row.is-me { border-color: #22d3ee; box-shadow: 0 0 14px rgba(34,211,238,0.35); background: rgba(34,211,238,0.08); }
+.lb-row.is-top { border-color: rgba(255, 215, 106, 0.28); }
 .lb-row svg { border-radius: 10px; flex-shrink: 0; }
-.lb-rank { width: 28px; text-align: center; font-weight: 900; font-style: italic; color: var(--ink-dim); font-size: 16px; }
-.lb-rank.r1 { color: #ffd76a; } .lb-rank.r2 { color: #cfd8e3; } .lb-rank.r3 { color: #e0975a; }
+.lb-rank { width: 30px; height: 30px; flex-shrink: 0; display: grid; place-items: center; font-weight: 900;
+  font-style: italic; color: var(--ink-dim); font-size: 16px; border-radius: 50%; }
+/* Top three get metal medallions. */
+.lb-rank.r1, .lb-rank.r2, .lb-rank.r3 { color: #1a1208; font-style: normal; font-size: 15px;
+  box-shadow: 0 0 0 2px rgba(0,0,0,0.35), 0 3px 10px rgba(0,0,0,0.45), inset 0 2px 0 rgba(255,255,255,0.55); }
+.lb-rank.r1 { background: radial-gradient(circle at 35% 30%, #fff6c8, #ffd24a 45%, #b8860b); box-shadow: 0 0 14px rgba(255,210,74,0.6), inset 0 2px 0 rgba(255,255,255,0.6); }
+.lb-rank.r2 { background: radial-gradient(circle at 35% 30%, #ffffff, #cfd8e3 45%, #7d8a9b); }
+.lb-rank.r3 { background: radial-gradient(circle at 35% 30%, #ffe2c4, #e0975a 45%, #8a4a1c); }
+
+/* Loading skeleton: the board's own shape, shimmering. */
+.lb-skeleton { display: flex; flex-direction: column; gap: 12px; }
+.lb-row-ghost { animation: lb-ghost 1.4s ease-in-out infinite both; }
+@keyframes lb-ghost { 0%, 100% { opacity: 0.45; } 50% { opacity: 0.9; } }
+.lb-row-ghost .lb-rank { background: rgba(255,255,255,0.08); }
+.lb-ghost-av { width: 38px; height: 38px; border-radius: 10px; background: rgba(255,255,255,0.09); flex-shrink: 0; }
+.lb-ghost-line { height: 11px; width: 70%; border-radius: 6px; background: rgba(255,255,255,0.1); }
+.lb-ghost-line.short { width: 45%; margin-top: 7px; background: rgba(255,255,255,0.06); }
+.lb-ghost-score { width: 62px; height: 16px; border-radius: 6px; background: rgba(255, 210, 74, 0.16); }
+
+/* Offline / empty board: a designed card instead of a bare line of text. */
+.lb-state { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 26px 20px 22px;
+  text-align: center; margin-top: 6px; animation: lb-row-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.lb-state-body { color: var(--ink-dim); font-size: 14px; line-height: 1.5; max-width: 300px; }
+.lb-state-icon { width: 78px; height: 78px; border-radius: 50%; display: grid; place-items: center;
+  background: radial-gradient(circle, rgba(255,215,106,0.22), rgba(255,215,106,0.04) 70%);
+  box-shadow: 0 0 30px rgba(255,215,106,0.25); animation: float 4s ease-in-out infinite; }
+/* Offline: three signal bars, the top two dimmed, with a slow pulse. */
+.lb-state-icon.is-off { background: radial-gradient(circle, rgba(255,93,115,0.22), rgba(255,93,115,0.04) 70%);
+  box-shadow: 0 0 30px rgba(255,93,115,0.25); display: flex; align-items: flex-end; justify-content: center; gap: 6px; padding-bottom: 24px; }
+.lb-state-icon.is-off span { width: 9px; border-radius: 3px; background: #ff5d73; }
+.lb-state-icon.is-off span:nth-child(1) { height: 12px; box-shadow: 0 0 10px #ff5d73; animation: lb-ghost 1.6s ease-in-out infinite; }
+.lb-state-icon.is-off span:nth-child(2) { height: 20px; opacity: 0.25; }
+.lb-state-icon.is-off span:nth-child(3) { height: 28px; opacity: 0.25; }
 .lb-who { flex: 1; min-width: 0; }
 .lb-name { font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lb-sub { font-size: 11px; color: var(--ink-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

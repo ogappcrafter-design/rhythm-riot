@@ -300,7 +300,9 @@ export function TutorialScreen() {
   return (
     <div className="screen center" style={{ justifyContent: 'space-between' }}>
       <div className="row" style={{ width: '100%', justifyContent: 'space-between' }}>
-        <div className="faint" style={{ letterSpacing: '0.18em' }}>HOW TO PLAY</div>
+        <div style={{ height: 30, width: 168 }}>
+          <WordArt text="HOW TO PLAY" size={22} colors={['#ffffff', '#c9b8ff', '#7c5cff']} align="start" tilt={-3} fitHeight />
+        </div>
         <button className="pill" onClick={finish} aria-label="Skip tutorial">SKIP</button>
       </div>
 

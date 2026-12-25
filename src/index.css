@@ -55,6 +55,23 @@ body {
   isolation: isolate;
 }
 
+/* Rhythm Riot is a portrait game. Android 16 ignores the portrait lock on tablets, foldables and
+   Chromebooks (and desktop browsers are wide), so on any wide screen the game keeps a phone-shaped
+   column in the middle instead of stretching the lanes sideways. */
+@media (min-aspect-ratio: 4/5) {
+  #root {
+    justify-content: center;
+    background: radial-gradient(ellipse at 50% 40%, var(--bg-2), var(--bg-0) 70%);
+  }
+  .app-frame {
+    flex: 0 0 auto;
+    width: min(100%, 62.5vh);
+    border-left: 1px solid var(--glass-border);
+    border-right: 1px solid var(--glass-border);
+    box-shadow: var(--shadow-lg);
+  }
+}
+
 /* Shared animated background used by menu-style screens */
 .bg-scene {
   position: absolute;
@@ -136,6 +153,10 @@ body {
 }
 .btn-block {
   width: 100%;
+}
+a.btn {
+  display: inline-block;
+  text-decoration: none;
 }
 .btn:disabled {
   opacity: 0.5;

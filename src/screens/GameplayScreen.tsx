@@ -28,6 +28,20 @@ type Phase = 'loading' | 'error' | 'countdown' | 'playing' | 'paused';
 const KEY_MAP = ['d', 'f', 'j', 'k', 'l'];
 const KB_PTR_BASE = 100000; // synthetic pointer ids for keyboard keys (one per lane)
 
+/** Score as at least six digits ("000,302"), marking the unlit leading zeros. */
+function padScore(score: number): { ch: string; lead: boolean }[] {
+  const digits = String(Math.max(0, Math.round(score)));
+  const padded = digits.padStart(6, '0');
+  const firstReal = padded.length - digits.length;
+  const out: { ch: string; lead: boolean }[] = [];
+  for (let i = 0; i < padded.length; i++) {
+    const fromEnd = padded.length - i;
+    if (i > 0 && fromEnd % 3 === 0) out.push({ ch: ',', lead: i <= firstReal });
+    out.push({ ch: padded[i], lead: i < firstReal });
+  }
+  return out;
+}
+
 export function GameplayScreen({ trackId, difficulty, challenge }: { trackId: string; difficulty: Difficulty; challenge?: import('../online/leaderboard').Challenge }) {
   const { navigate, settings } = useApp();
   const track = TRACKS_BY_ID[trackId];
@@ -335,6 +349,28 @@ export function GameplayScreen({ trackId, difficulty, challenge }: { trackId: st
 
   return (
     <div className="gameplay">
+      {/* Pre-roll stage: the song's own colors, lanes and grid, so loading and the countdown sit on
+          the playfield instead of a black void. The engine's canvas paints over it once the song starts. */}
+      {phase !== 'playing' && phase !== 'paused' && (
+        <div
+          className="stage-backdrop"
+          aria-hidden
+          style={{
+            ['--sb-glow' as string]: rgbCss(pal.high.bgGlow, 0.42),
+            ['--sb-base' as string]: rgbCss(pal.low.bgGlow),
+            ['--sb-deep' as string]: rgbCss(pal.low.bgDeep),
+            ['--sb-lane' as string]: rgbCss(pal.high.lane, 0.55),
+            ['--sb-hit' as string]: rgbCss(pal.high.glow),
+            ['--lanes' as string]: laneCount,
+          }}
+        >
+          <div className="sb-grid" />
+          {Array.from({ length: laneCount - 1 }).map((_, i) => (
+            <span key={i} className="sb-lane" style={{ left: `${((i + 1) / laneCount) * 100}%` }} />
+          ))}
+          <div className="sb-beam" />
+        </div>
+      )}
       <canvas ref={canvasRef} className="game-canvas" />
 
       {/* HUD */}
@@ -343,18 +379,23 @@ export function GameplayScreen({ trackId, difficulty, challenge }: { trackId: st
           <div className="hud-top">
             <div className="hud-score">
               <div className="hud-score-val" aria-label={`Score ${hud.score}`}>
-                {hud.score.toLocaleString().split('').map((ch, i) =>
-                  ch === ',' ? (
-                    <span key={i} className="flap-sep">,</span>
+                {/* Arcade-style fixed-width counter: unlit leading zeros keep the HUD from shifting
+                    as the score grows. */}
+                {padScore(hud.score).map((f, i) =>
+                  f.ch === ',' ? (
+                    <span key={i} className={`flap-sep${f.lead ? ' is-lead' : ''}`}>,</span>
                   ) : (
-                    <span key={i} className="flap">{ch}</span>
+                    <span key={i} className={`flap${f.lead ? ' is-lead' : ''}`}>{f.ch}</span>
                   ),
                 )}
               </div>
-              <div className="hud-acc">{hud.accuracy.toFixed(1)}%</div>
             </div>
-            <div className="hud-progress">
-              <div className="hud-progress-fill" style={{ width: `${hud.progress * 100}%`, background: `linear-gradient(90deg, ${rgbCss(pal.low.glow)}, ${rgbCss(pal.high.glow)})` }} />
+            {/* Accuracy sits over the progress bar, clear of the GROOVE gauge drawn just below the HUD. */}
+            <div className="hud-mid">
+              <div className="hud-acc">{hud.accuracy.toFixed(1)}%</div>
+              <div className="hud-progress">
+                <div className="hud-progress-fill" style={{ width: `${hud.progress * 100}%`, background: `linear-gradient(90deg, ${rgbCss(pal.low.glow)}, ${rgbCss(pal.high.glow)})` }} />
+              </div>
             </div>
             <button className="icon-btn" onClick={doPause} aria-label="Pause">
               <IconPause size={20} />
