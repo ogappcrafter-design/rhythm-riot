@@ -1,0 +1,120 @@
+name: Android release check
+
+# Builds the Play Store release bundle (AAB) and its R8 deobfuscation (mapping) file, checks that it
+# targets the API level Google Play requires, and runs the debug build on an Android 16 emulator.
+# Everything ends up as downloadable workflow artifacts. Nothing is signed, published or released:
+# the AAB here is UNSIGNED and only proves the release build works. Sign and upload the bundle you
+# build in Android Studio with your own upload key (see docs/PLAY_RELEASE.md).
+on:
+  push:
+    paths-ignore: ['**.md', 'public/download.html']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install deps
+        run: npm ci
+
+      - name: Tests (charts, clock, name filter)
+        run: npm test
+
+      - name: Build web + charts
+        run: npm run build
+
+      - name: Charts unchanged by the build
+        run: git diff --exit-code -- src/charts
+
+      - name: Sync Capacitor (web → android)
+        run: npx cap sync android
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Build release bundle + debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew bundleRelease assembleDebug --no-daemon --stacktrace
+
+      - name: Verify the release bundle
+        run: |
+          AAB=android/app/build/outputs/bundle/release/app-release.aab
+          MAP=android/app/build/outputs/mapping/release/mapping.txt
+          test -s "$AAB" || { echo "::error::no AAB"; exit 1; }
+          test -s "$MAP" || { echo "::error::no mapping.txt"; exit 1; }
+          curl -sSL -o bundletool.jar https://github.com/google/bundletool/releases/download/1.18.1/bundletool-all-1.18.1.jar
+          java -jar bundletool.jar dump manifest --bundle "$AAB" > manifest.xml
+          grep -oE 'android:(versionCode|versionName|targetSdkVersion|minSdkVersion|compileSdkVersion)="[^"]*"' manifest.xml | sort -u | tee sdk.txt
+          grep -q 'android:targetSdkVersion="36"' manifest.xml || { echo "::error::targetSdkVersion is not 36"; exit 1; }
+          grep -o 'android.permission.[A-Z_]*' manifest.xml | sort -u | tee perms.txt
+          if unzip -l "$AAB" | grep -E '\.map$'; then echo "::error::source maps leaked into the bundle"; exit 1; fi
+          AUDIO=$(unzip -l "$AAB" | grep -cE 'assets/public/audio/.*\.(mp3|mp4)$')
+          echo "audio files in bundle: $AUDIO"
+          [ "$AUDIO" -eq 11 ] || { echo "::error::expected 11 songs in the bundle, found $AUDIO"; exit 1; }
+          echo "::notice title=Release bundle::$(stat -c%s "$AAB") bytes · $(tr '\n' ' ' < sdk.txt) · mapping $(stat -c%s "$MAP") bytes · $AUDIO songs"
+          mkdir -p release
+          cp "$AAB" release/rhythm-riot-UNSIGNED-release.aab
+          cp "$MAP" release/mapping.txt
+          cp manifest.xml release/bundle-manifest.xml
+
+      - name: Upload release bundle + mapping file
+        uses: actions/upload-artifact@v4
+        with:
+          name: rhythm-riot-release-unsigned
+          path: release/
+
+      - name: Upload debug APK for the emulator test
+        uses: actions/upload-artifact@v4
+        with:
+          name: rhythm-riot-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+
+  emulator:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: rhythm-riot-debug-apk
+          path: apk
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Run on an Android 16 emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 36
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: bash scripts/ci/emulator-smoke.sh apk/app-debug.apk smoke
+
+      - name: Upload screenshots + logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rhythm-riot-emulator-smoke
+          path: smoke/

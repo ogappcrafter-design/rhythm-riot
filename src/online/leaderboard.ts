@@ -12,6 +12,7 @@
  */
 import type { Difficulty } from '../engine/chartTypes';
 import { getProfile } from '../state/storage';
+import { displayName } from './nameFilter';
 
 const SUPABASE_URL = 'https://thtpxnseevxsshpkmkpz.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_11STqK67Rd-9vdxvpCQx6w_r5MoZNKR';
@@ -73,7 +74,7 @@ export async function submitScore(entry: {
   if (!profile) return false;
   const row: ScoreRow = {
     player_id: getPlayerId(),
-    username: profile.username,
+    username: displayName(profile.username),
     avatar_id: profile.avatarId,
     track_id: entry.trackId,
     difficulty: entry.difficulty,
@@ -109,7 +110,9 @@ async function query(params: string): Promise<ScoreRow[] | null> {
   try {
     const res = await fetch(`${REST}?${params}`, withTimeout({ headers: HEADERS }));
     if (!res.ok) return null;
-    return (await res.json()) as ScoreRow[];
+    const rows = (await res.json()) as ScoreRow[];
+    // Never show a slur or profanity that reached the board (e.g. a name chosen before the filter).
+    return rows.map((r) => ({ ...r, username: displayName(r.username) }));
   } catch {
     return null;
   }
@@ -142,7 +145,7 @@ export interface Challenge {
 
 export function encodeChallenge(c: Challenge): string {
   try {
-    return 'RR-' + btoa(`${c.username}|${c.trackId}|${c.difficulty}|${c.score}`).replace(/=+$/, '');
+    return 'RR-' + btoa(`${displayName(c.username)}|${c.trackId}|${c.difficulty}|${c.score}`).replace(/=+$/, '');
   } catch {
     return '';
   }
@@ -157,7 +160,7 @@ export function decodeChallenge(code: string): Challenge | null {
     if (!['easy', 'medium', 'hard', 'expert'].includes(difficulty)) return null;
     const s = Number(score);
     if (!Number.isFinite(s)) return null;
-    return { username, trackId, difficulty: difficulty as Difficulty, score: s };
+    return { username: displayName(username), trackId, difficulty: difficulty as Difficulty, score: s };
   } catch {
     return null;
   }
