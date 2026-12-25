@@ -60,8 +60,9 @@ jobs:
           java -jar bundletool.jar dump manifest --bundle "$AAB" > manifest.xml
           grep -oE 'android:(versionCode|versionName|targetSdkVersion|minSdkVersion|compileSdkVersion)="[^"]*"' manifest.xml | sort -u | tee sdk.txt
           grep -q 'android:targetSdkVersion="36"' manifest.xml || { echo "::error::targetSdkVersion is not 36"; exit 1; }
-          grep -o 'android.permission.[A-Z_]*' manifest.xml | sort -u | tee perms.txt
-          if unzip -l "$AAB" | grep -E '\.map$'; then echo "::error::source maps leaked into the bundle"; exit 1; fi
+          grep -oE 'uses-permission[^>]*android:name="[^"]*"' manifest.xml | sort -u | tee perms.txt
+          # (BUNDLE-METADATA/.../proguard.map is R8's own mapping inside the bundle, which is expected.)
+          if unzip -l "$AAB" | grep -E 'assets/.*\.map$'; then echo "::error::web source maps leaked into the bundle"; exit 1; fi
           AUDIO=$(unzip -l "$AAB" | grep -cE 'assets/public/audio/.*\.(mp3|mp4)$')
           echo "audio files in bundle: $AUDIO"
           [ "$AUDIO" -eq 11 ] || { echo "::error::expected 11 songs in the bundle, found $AUDIO"; exit 1; }
