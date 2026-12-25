@@ -621,6 +621,21 @@
   color: var(--ink-dim);
   letter-spacing: 0.4px;
 }
+.hud-mid {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+.hud-mid .hud-acc {
+  line-height: 1;
+}
+.hud-mid .hud-progress {
+  flex: none;
+  width: 100%;
+}
 .hud-progress {
   flex: 1;
   height: 9px;

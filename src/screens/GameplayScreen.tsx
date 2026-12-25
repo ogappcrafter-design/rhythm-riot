@@ -351,10 +351,13 @@ export function GameplayScreen({ trackId, difficulty, challenge }: { trackId: st
                   ),
                 )}
               </div>
-              <div className="hud-acc">{hud.accuracy.toFixed(1)}%</div>
             </div>
-            <div className="hud-progress">
-              <div className="hud-progress-fill" style={{ width: `${hud.progress * 100}%`, background: `linear-gradient(90deg, ${rgbCss(pal.low.glow)}, ${rgbCss(pal.high.glow)})` }} />
+            {/* Accuracy sits over the progress bar, clear of the GROOVE gauge drawn just below the HUD. */}
+            <div className="hud-mid">
+              <div className="hud-acc">{hud.accuracy.toFixed(1)}%</div>
+              <div className="hud-progress">
+                <div className="hud-progress-fill" style={{ width: `${hud.progress * 100}%`, background: `linear-gradient(90deg, ${rgbCss(pal.low.glow)}, ${rgbCss(pal.high.glow)})` }} />
+              </div>
             </div>
             <button className="icon-btn" onClick={doPause} aria-label="Pause">
               <IconPause size={20} />

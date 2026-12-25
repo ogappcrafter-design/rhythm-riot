@@ -119,6 +119,7 @@ function saveRenderScale(v: number): void {
 
 const APPROACH_MS = 1300; // snappy DDR-ish scroll speed
 const GAUGE_Y_FRAC = 0.076; // groove/dance gauge, tucked just under the top HUD
+const GAUGE_MIN_Y = 58; // css px: clear of the score HUD above it
 const RECEPTOR_FRAC = 0.205; // stationary receptor targets near the top
 const SPAWN_FRAC = 0.72; // notes appear here (just above the pads) and rise to the receptors
 const SLIDE_GRACE_MS = 360; // how long the tracking finger can be off the path before it breaks (forgiving)
@@ -393,7 +394,9 @@ export class GameEngine {
 
   // ---- geometry -------------------------------------------------------
   private get gaugeY() {
-    return this.h * GAUGE_Y_FRAC;
+    // Never higher than the bottom of the HTML score HUD (about 54px tall), or the score digits
+    // cover the GROOVE label on shorter phones.
+    return Math.max(this.h * GAUGE_Y_FRAC, GAUGE_MIN_Y);
   }
   private get receptorY() {
     return this.h * RECEPTOR_FRAC;
