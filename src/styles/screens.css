@@ -337,6 +337,34 @@
 @keyframes intro-out { to { opacity: 0; transform: scale(1.08); filter: blur(6px); } }
 
 /* ============================ MENU ============================ */
+.menu-screen {
+  gap: 26px;
+  /* "safe" keeps the logo from being pushed off the top when the menu is taller than the screen;
+     it scrolls instead. */
+  justify-content: safe center;
+}
+/* Leave room for the profile chip in the top-right corner so it never sits on the logo. */
+.menu-screen.has-chip {
+  padding-top: calc(66px + var(--safe-top));
+}
+.menu-foot {
+  margin-top: 10px;
+}
+/* Shorter phones (and phones with tall system bars): tighten the menu so it fits without scrolling. */
+@media (max-height: 820px) {
+  .menu-screen { gap: 14px; }
+  .menu-screen .menu-title { width: min(310px, 76vw); }
+  .menu-screen .stack .btn { padding-top: 11px; padding-bottom: 11px; }
+  .menu-screen .stack .btn-primary { padding-top: 15px !important; padding-bottom: 15px !important; }
+  .menu-foot { margin-top: 2px; }
+}
+@media (max-height: 700px) {
+  .menu-screen { gap: 10px; }
+  .menu-screen.has-chip { padding-top: calc(58px + var(--safe-top)); }
+  .menu-screen .menu-title { width: min(250px, 66vw); }
+  .menu-screen .stack { gap: 8px; }
+  .menu-screen .stack .btn { padding-top: 9px; padding-bottom: 9px; font-size: 15px; }
+}
 .menu-logo {
   display: flex;
   flex-direction: column;

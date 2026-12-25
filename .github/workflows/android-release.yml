@@ -113,6 +113,24 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           script: bash scripts/ci/emulator-smoke.sh apk/app-debug.apk smoke
 
+      - name: Print screenshots + web view console to the log
+        if: always()
+        run: |
+          pip install --quiet pillow
+          python3 - <<'PY'
+          import base64, glob, io, os
+          from PIL import Image
+          for f in sorted(glob.glob('smoke/*.png')):
+              im = Image.open(f).convert('RGB')
+              im.thumbnail((360, 360))
+              buf = io.BytesIO(); im.save(buf, 'JPEG', quality=70)
+              print(f'=== {os.path.basename(f)} {Image.open(f).size} ===')
+              print(base64.b64encode(buf.getvalue()).decode())
+              print('=== end ===')
+          PY
+          echo "=== console ==="; tail -60 smoke/console.txt || true
+          echo "=== window ==="; cat smoke/window.txt || true
+
       - name: Upload screenshots + logs
         if: always()
         uses: actions/upload-artifact@v4
