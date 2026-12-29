@@ -1,6 +1,6 @@
 # Track audio goes here
 
-The five launch tracks live here, committed as game content, with these **exact** filenames:
+All 11 tracks live here, committed as game content, with these **exact** filenames:
 
 | Filename | Track |
 |---|---|
@@ -9,8 +9,14 @@ The five launch tracks live here, committed as game content, with these **exact*
 | `who_moved_the_moon.mp4` | Who Moved the Moon |
 | `dub_steps_trip.mp4` | Dub Steps Trip |
 | `everyday_g.mp4` | Everyday G |
+| `badass_underglow.mp4` | Badass Underglow |
+| `you_lick_the_lion.mp4` | You Lick the Lion |
+| `take_me_back_west.mp4` | Take Me Back West |
+| `face_to_face.mp4` | Face To Face |
+| `money_at_my_door.mp4` | Money At My Door |
+| `skull_kings_cadillac.mp4` | Skull Kings Cadillac |
 
-> Both `.mp3` and `.mp4` (AAC) play natively in Chrome and Android WebView. The extension in
+> `.mp3` and `.mp4` (AAC or Opus audio) all play natively in Chrome and Android WebView. The extension in
 > each row must match the `audioFile` field in `src/data/tracks.ts` — that's what the loader uses.
 
 The filenames must match the `audioFile` field in each `src/charts/<trackId>.json`

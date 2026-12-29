@@ -33,4 +33,6 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Lets the Haptics setting buzz on each hit (navigator.vibrate). Normal permission, no prompt. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
 </manifest>

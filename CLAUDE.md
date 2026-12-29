@@ -33,7 +33,7 @@ session (web, desktop, or CLI) can pick the project up cold.
 |---|---|
 | `npm run dev` | Local dev server (play in a browser). |
 | `npm run build` | Typecheck + **regenerate charts** + Vite production build. |
-| `npm test` | Vitest suite (includes a byte-identical chart-regen guard). |
+| `npm test` | node:test suite: charts (incl. a byte-identical regen guard), audio clock, name filter. |
 | `npm run lint` | ESLint. |
 | `python3 scripts/analyze.py` | Re-run librosa audio analysis → `scripts/analysis_real.json`. Slow (pitch tracking). |
 | `node scripts/generateCharts.mjs` | Regenerate `src/charts/*.json` from the analysis. |
@@ -81,6 +81,11 @@ generator change**.
 - Release build uses R8; the deobfuscation (mapping) file lands at
   `android/app/build/outputs/mapping/release/mapping.txt` — upload it to the Play Console.
 - `npm run build && npx cap sync android`, then build the AAB in Android Studio.
+- Targets API 36 (Play's requirement since Aug 31, 2026) on AGP 8.13 / Gradle 8.14.3. `MainActivity`
+  handles edge-to-edge insets; `docs/PLAY_RELEASE.md` is the owner's Play Console checklist and
+  `docs/STORE_LISTING.md` + `assets/store/play/` hold the listing text and graphics.
+- `.github/workflows/android-release.yml` builds the unsigned release AAB + mapping and runs an
+  Android 16 emulator smoke test on every push (artifacts only).
 
 ## Online backend (leaderboards + challenges)
 

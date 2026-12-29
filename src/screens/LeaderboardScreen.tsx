@@ -3,6 +3,8 @@ import { useApp } from '../state/appContext';
 import { TRACKS, TRACKS_BY_ID } from '../data/tracks';
 import { DIFFICULTY_ORDER, type Difficulty } from '../engine/chartTypes';
 import { ScreenHeader } from '../components/ui';
+import { WordArt } from '../components/WordArt';
+import { IconTrophy } from '../components/icons';
 import { AvatarPic } from '../components/Avatar';
 import { fetchGlobalBoard, fetchTrackBoard, getPlayerId, decodeChallenge, type ScoreRow } from '../online/leaderboard';
 import { sfx } from '../audio/sfx';
@@ -26,6 +28,7 @@ export function LeaderboardScreen() {
   const [difficulty, setDifficulty] = useState<Difficulty>('hard');
   const [rows, setRows] = useState<ScoreRow[] | null>(null);
   const [state, setState] = useState<'loading' | 'ok' | 'offline'>('loading');
+  const [attempt, setAttempt] = useState(0); // bumped by "Try again" to re-run the fetch
   const me = getPlayerId();
 
   useEffect(() => {
@@ -40,7 +43,7 @@ export function LeaderboardScreen() {
       setState('ok');
     });
     return () => { cancelled = true; };
-  }, [scope, trackId, difficulty]);
+  }, [scope, trackId, difficulty, attempt]);
 
   return (
     <div className="screen">
@@ -85,21 +88,49 @@ export function LeaderboardScreen() {
 
       {/* List */}
       <div className="stack fade-mask" style={{ paddingBottom: 24, marginTop: 12 }}>
-        {state === 'loading' && <div className="lb-note"><div className="loader-ring sm" /> Loading scores…</div>}
+        {state === 'loading' && (
+          <div className="lb-skeleton" aria-label="Loading scores">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div className="lb-row lb-row-ghost" key={i} style={{ animationDelay: `${i * 90}ms` }}>
+                <div className="lb-rank" />
+                <div className="lb-ghost-av" />
+                <div className="lb-who"><div className="lb-ghost-line" /><div className="lb-ghost-line short" /></div>
+                <div className="lb-ghost-score" />
+              </div>
+            ))}
+          </div>
+        )}
         {state === 'offline' && (
-          <div className="lb-note">
-            Couldn&apos;t reach the leaderboard. Check your connection — scores sync automatically next time.
+          <div className="lb-state card">
+            <div className="lb-state-icon is-off" aria-hidden><span /><span /><span /></div>
+            <div style={{ height: 40, width: 'min(300px, 80%)' }}>
+              <WordArt text="OFFLINE" size={30} colors={['#ffffff', '#ffb3c1', '#ff5d73']} fitHeight />
+            </div>
+            <div className="lb-state-body">
+              Couldn&apos;t reach the leaderboard. Your scores are safe on this phone and sync next time you&apos;re online.
+            </div>
+            <button className="btn btn-ghost" onClick={() => { sfx.play('uiTap'); setAttempt((a) => a + 1); }}>
+              Try again
+            </button>
           </div>
         )}
         {state === 'ok' && rows && rows.length === 0 && (
-          <div className="lb-note">No scores yet. Set a personal best and you&apos;ll be the first on the board! 🏆</div>
+          <div className="lb-state card">
+            <div className="lb-state-icon" aria-hidden><IconTrophy size={46} color="#ffd76a" /></div>
+            <div style={{ height: 40, width: 'min(300px, 80%)' }}>
+              <WordArt text="CLAIM THE CROWN" size={30} colors={['#ffffff', '#ffe9a6', '#ffb020']} fitHeight />
+            </div>
+            <div className="lb-state-body">
+              No scores here yet. Set a personal best and you&apos;re the first name on the board.
+            </div>
+          </div>
         )}
         {state === 'ok' && rows && rows.map((r, i) => {
           const mine = r.player_id === me;
           const track = TRACKS_BY_ID[r.track_id];
           return (
-            <div className={`lb-row${mine ? ' is-me' : ''}`} key={r.id ?? `${r.player_id}-${i}`}>
-              <div className={`lb-rank r${i + 1 <= 3 ? i + 1 : 0}`}>{i + 1}</div>
+            <div className={`lb-row${mine ? ' is-me' : ''}${i < 3 ? ' is-top' : ''}`} key={r.id ?? `${r.player_id}-${i}`} style={{ animationDelay: `${Math.min(i, 12) * 40}ms` }}>
+              <div className={`lb-rank r${i + 1 <= 3 ? i + 1 : 0}`}><span>{i + 1}</span></div>
               <AvatarPic id={r.avatar_id} size={38} ring={false} />
               <div className="lb-who">
                 <div className="lb-name">{r.username}{mine ? ' (you)' : ''}</div>

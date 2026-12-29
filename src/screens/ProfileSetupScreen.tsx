@@ -5,6 +5,7 @@ import { AVATARS, AvatarPic } from '../components/Avatar';
 import { WordArt } from '../components/WordArt';
 import { ScreenHeader } from '../components/ui';
 import { sfx } from '../audio/sfx';
+import { isNameBlocked } from '../online/nameFilter';
 
 /**
  * Minimal profile setup: pick a username + one of 8 avatars. Shown once on first run
@@ -18,7 +19,9 @@ export function ProfileSetupScreen({ firstRun = false }: { firstRun?: boolean })
   const [avatar, setAvatar] = useState(existing?.avatarId ?? 0);
 
   const trimmed = name.trim();
-  const canSave = trimmed.length >= 2;
+  // Names show on the public leaderboards, so slurs and profanity are refused here.
+  const blocked = trimmed.length >= 2 && isNameBlocked(trimmed);
+  const canSave = trimmed.length >= 2 && !blocked;
 
   const save = () => {
     if (!canSave) return;
@@ -52,9 +55,15 @@ export function ProfileSetupScreen({ firstRun = false }: { firstRun?: boolean })
               autoCorrect="off"
               spellCheck={false}
             />
-            <div className="faint" style={{ fontSize: 11, marginTop: 4 }}>
-              2–16 characters
-            </div>
+            {blocked ? (
+              <div className="name-hint is-error" role="alert" style={{ fontSize: 11, marginTop: 4, color: 'var(--danger)' }}>
+                That name isn't allowed on the leaderboards. Try another one.
+              </div>
+            ) : (
+              <div className="faint" style={{ fontSize: 11, marginTop: 4 }}>
+                2–16 characters
+              </div>
+            )}
           </div>
         </div>
 

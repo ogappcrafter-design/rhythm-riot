@@ -2,6 +2,9 @@ import { useApp } from '../state/appContext';
 import { ScreenHeader } from '../components/ui';
 import { sfx } from '../audio/sfx';
 
+/** Hosted with the web build (public/privacy-policy.html); also linked from the Play listing. */
+const PRIVACY_URL = 'https://ogappcrafter-design.github.io/rhythm-riot/privacy-policy.html';
+
 function Slider({
   label,
   value,
@@ -83,6 +86,22 @@ export function SettingsScreen() {
           <button className="btn btn-ghost" onClick={() => { sfx.play('uiTap'); navigate({ name: 'calibration' }); }}>
             Calibrate
           </button>
+        </div>
+
+        <div className="card row" style={{ padding: 16, justifyContent: 'space-between' }}>
+          <div>
+            <div style={{ fontWeight: 700 }}>Privacy Policy</div>
+            <div className="faint">What the leaderboards store, and nothing else</div>
+          </div>
+          <a
+            className="btn btn-ghost"
+            href={PRIVACY_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => sfx.play('uiTap')}
+          >
+            Open
+          </a>
         </div>
       </div>
     </div>

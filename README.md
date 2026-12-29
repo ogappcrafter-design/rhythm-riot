@@ -21,9 +21,9 @@ npm run preview    # serve the production build
 npm test           # chart-pipeline validation suite (node --test)
 ```
 
-> **Audio:** the five track `.mp3`s are not committed. Drop them into `public/audio/`
-> (see `public/audio/README.md` for exact filenames). Without them the game runs in a
-> designed **silent mode** — everything works, it just makes no sound.
+> **Audio:** all 11 songs are committed in `public/audio/` (see `public/audio/README.md` for the
+> exact filenames). If a file is ever missing, the game runs that song in a designed
+> **silent mode** instead of crashing.
 
 ---
 
@@ -104,6 +104,13 @@ Android Studio. It's a Capacitor wrapper around the web build in `dist/`. Alread
 portrait lock, app name/id (`Rhythm Riot` / `com.rhythmriot.game`), custom launcher icons +
 splash (all densities, from `assets/icon.svg` / `assets/splash.svg`), and R8 minify on release.
 
+**Targets Android 16 (API 36)**, as Google Play requires for new apps and updates since Aug 31, 2026
+(Android Gradle Plugin 8.13, Gradle 8.14.3, Java 17+). Android 15+ always draws apps edge to edge,
+so `MainActivity` pads the web view by the status bar, cutout, gesture bar and keyboard insets, and
+Android 16 ignores the portrait lock on tablets, so wide screens show a centered phone-shaped column.
+`.github/workflows/android-release.yml` builds the release bundle + mapping file and runs the debug
+build on an Android 16 emulator on every push (artifacts only; it never publishes anything).
+
 ### Open it in Android Studio
 
 ```bash
@@ -147,7 +154,7 @@ Android SDK (Android Studio installs it) — that's the one thing this repo can'
 
 ## What's intentionally out of scope for v1 (spec §10)
 
-Live audio remixing/stem-muting by mood · backend/leaderboards (local storage only) ·
->5 songs · multiplayer. (Hold notes — originally a v2 item — are now implemented: charts mark
+Live audio remixing/stem-muting by mood · real-time multiplayer. (Online leaderboards and
+score challenges now ship, and the catalog has grown to 11 songs.) (Hold notes — originally a v2 item — are now implemented: charts mark
 sustained holds and the engine handles press/hold/release.) Remaining deferrals are noted in
 code comments where relevant, not half-built.

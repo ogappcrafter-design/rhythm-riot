@@ -22,7 +22,7 @@ export function MainMenu() {
   const profile = getProfile();
 
   return (
-    <div className="screen center" style={{ justifyContent: 'center', gap: 26 }}>
+    <div className={`screen center menu-screen${profile ? ' has-chip' : ''}`}>
       {profile && (
         <button className="profile-chip" onClick={() => tap({ name: 'profilesetup' })} aria-label="Edit profile">
           <AvatarPic id={profile.avatarId} size={34} ring={false} />
@@ -65,7 +65,7 @@ export function MainMenu() {
         </button>
       </div>
 
-      <div className="faint" style={{ marginTop: 10 }}>v1 · {TRACKS.length} tracks · drive the Mood Meter</div>
+      <div className="faint menu-foot">{TRACKS.length} tracks · drive the Mood Meter</div>
     </div>
   );
 }
